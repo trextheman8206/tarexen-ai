@@ -52,6 +52,8 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        // Lets the app reach a computer-use helper on the home network (http://192.168.x.x).
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         web.addJavascriptInterface(new Bridge(), "TarexenNative");
         web.setWebViewClient(new WebViewClient() {
             @Override

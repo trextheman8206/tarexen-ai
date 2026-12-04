@@ -18,6 +18,8 @@ It also comes as an Android app (`TAREXEN.apk`) and a Windows app (`TAREXEN.exe`
 - **Web lookup for every AI** — search through Gemini + Google Search, ChatGPT or Claude web search, or Brave/Tavily/Exa; read pages even when sites block browsers.
 - **AI-made tools** — an AI can write a new tool; it runs only after you approve it, in a sandbox.
 - **Usage** — tokens, requests, media and estimated cost for every platform, including Kaggle GPU time.
+- **Computer use on any computer** — give the AI its own machine (spare laptop, Raspberry Pi, Mac, Linux box…). Run `computer/tarexen-computer.py` on it (`pip install mss pyautogui pillow`, then `python3 tarexen-computer.py`), paste the line it prints into TAREXEN → Connect → Computers, and any AI that can see images can look at the screen and use the mouse and keyboard. Shell commands only with `--allow-shell`, and TAREXEN asks you before each one. Works from anywhere through a free Cloudflare quick tunnel (`cloudflared`), or on your home network.
+- **Resizable layout and full-screen results** — drag the dividers in the Code tab and the sidebar; ⛶ shows the Run result full screen.
 - **Plan mode, Library & Recall search, personalization, and more.**
 
 ## Built with Rust

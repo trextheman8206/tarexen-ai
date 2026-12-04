@@ -3,7 +3,15 @@
 #   dist\site\index.html    - the hosted web version shown on Google Sites (has the Ko-fi donate buttons)
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$src = [IO.File]::ReadAllText((Join-Path $here "TAREXEN.html"))
+$srcPath = Join-Path $here "TAREXEN.html"
+$src = [IO.File]::ReadAllText($srcPath)
+# Keep the downloadable computer-use helper in sync with computer\tarexen-computer.py.
+$helperPath = Join-Path $here "computer\tarexen-computer.py"
+if (Test-Path $helperPath) {
+  $helperJs = ConvertTo-Json -InputObject ([IO.File]::ReadAllText($helperPath)) -Compress
+  $src = [regex]::Replace($src, 'const COMPUTER_HELPER_PY = "(?:[^"\\]|\\.)*"; /\*@COMPUTER_HELPER@\*/', { param($m) 'const COMPUTER_HELPER_PY = ' + $helperJs + '; /*@COMPUTER_HELPER@*/' })
+  [IO.File]::WriteAllText($srcPath, $src, (New-Object Text.UTF8Encoding($false)))
+}
 $siteSource = $src -match 'const EDITION = "site"; /\*@EDITION@\*/'
 if (-not $siteSource -and $src -notmatch 'const EDITION = "free"; /\*@EDITION@\*/') { throw "EDITION marker missing" }
 if ($src -notmatch 'const RECALL_WASM_B64 = "AGFzbQ') { throw "Rust engine not embedded - run core-rs\build.ps1 first" }
