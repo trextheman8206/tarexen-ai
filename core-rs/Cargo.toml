@@ -1,0 +1,20 @@
+[package]
+name = "tarexen-core"
+version = "0.2.0"
+edition = "2021"
+description = "TAREXEN's built-in engine (Rust → WebAssembly): Recall search and the Code workspace"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+regex-lite = "0.1"
+miniz_oxide = "0.8"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

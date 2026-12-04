@@ -1,0 +1,25 @@
+[package]
+name = "tarexen-desktop"
+version = "1.0.0"
+edition = "2021"
+description = "TAREXEN for Windows: the TAREXEN web app in a native window (Rust + WebView2)"
+license = "Apache-2.0"
+
+[[bin]]
+name = "TAREXEN"
+path = "src/main.rs"
+
+[dependencies]
+wry = "0.58"
+tao = "0.38"
+png = "0.18"
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
