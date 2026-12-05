@@ -28,11 +28,11 @@ The fast parts are written in Rust and compiled to WebAssembly, embedded right i
 
 - `core-rs/` — **TAREXEN Recall** (BM25 search over chats, memories and documents) and the **Code workspace** (exact edits, glob, regex grep, diffs, checkpoints, zip import/export).
 - `desktop/` — the Windows app (Rust + WebView2). It can also run any project attached to it, which is how "Download as Windows app" works.
-- `android/` — the Android app shell (plain Java WebView, no Gradle).
+- `android/rust/` — the Android app, in Rust (`libtarexen.so`): it sets up the WebView, serves the app, opens links in your browser, saves downloads to the phone and opens the file picker. Android only starts apps through Java, so `android/src` has a few tiny Java classes that hand every call to Rust. No Gradle. Apps made with "Download as Android app" run on the same Rust code.
 
 ## Build it yourself
 
-Needs Rust (with `rustup target add wasm32-unknown-unknown`), the Android SDK + a JDK (for the APK) and Python 3.
+Needs Rust (with `rustup target add wasm32-unknown-unknown aarch64-linux-android`), the Android SDK + NDK (`sdkmanager ndk/29.0.14206865`) + a JDK (for the APK) and Python 3.
 
 ```powershell
 powershell -File build-all.ps1

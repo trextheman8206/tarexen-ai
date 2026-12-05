@@ -1,0 +1,21 @@
+[package]
+name = "tarexen-android"
+version = "1.0.0"
+edition = "2021"
+description = "TAREXEN for Android, in Rust: serves the app to its WebView, routes links, saves downloads and picks files."
+license = "Apache-2.0"
+
+[lib]
+name = "tarexen"
+crate-type = ["cdylib", "rlib"]
+
+# One dependency: Rust bindings for the Java Native Interface (how Android apps talk to native code).
+[dependencies]
+jni = "0.21"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

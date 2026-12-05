@@ -1,6 +1,7 @@
 target/
 dist/
 android/build/
+android/rust/target/
 *.jks
 *.keystore
 keystore-password.txt

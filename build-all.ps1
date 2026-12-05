@@ -4,7 +4,7 @@
 #   3. Free + web editions (dist\free\TAREXEN.html, dist\site\index.html)
 #   4. TAREXEN.apk (Android) and TAREXEN.exe (Windows, Rust + WebView2)
 #   5. dist\TAREXEN-<version>.zip with everything + README + LICENSE
-param([string]$Version = "1.2.0")
+param([string]$Version = "1.3.0")
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Step($name, $block) { Write-Host "== $name" -ForegroundColor Cyan; & $block; if ($LASTEXITCODE) { throw "$name failed" } }

@@ -1,8 +1,9 @@
-# Builds the Android app shell with the command-line Android SDK (no Gradle):
+# Builds the Android app with the command-line Android SDK (no Gradle):
 #   dist\TAREXEN.apk          - TAREXEN itself (free edition), signed with your release key
-#   android\build\template.apk - unsigned shell that TAREXEN Code fills with a project and signs in the browser
-# Needs: Android SDK (build-tools + platform), a JDK, Python 3.
-param([switch]$TemplateOnly)
+#   android\build\template.apk - unsigned app that TAREXEN Code fills with a project and signs in the browser
+# The app is Rust (android\rust -> lib/arm64-v8a/libtarexen.so); the Java files are only the entry points Android needs.
+# Needs: Android SDK (build-tools + platform + NDK), Rust with the aarch64-linux-android target, a JDK, Python 3.
+param([switch]$TemplateOnly, [int]$VersionCode = 3, [string]$VersionName = "1.3.0")
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $here
@@ -24,8 +25,19 @@ foreach ($pair in @(@("mipmap-xxxhdpi", 192), @("mipmap-mdpi", 48))) {
 }
 $logo.Dispose()
 
-# Java -> dex (once, shared by both APKs).
-& javac --release 11 -classpath $jar -d "$b\classes" (Join-Path $here "src\com\tarexen\shell\MainActivity.java")
+# The app itself: Rust -> libtarexen.so for 64-bit ARM phones.
+$ndk = Get-ChildItem "$sdk\ndk" -Directory -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+if (-not $ndk) { throw "The Android NDK is missing: run  sdkmanager ndk/29.0.14206865" }
+$env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = "$($ndk.FullName)\toolchains\llvm\prebuilt\windows-x86_64\bin\aarch64-linux-android24-clang.cmd"
+$env:CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS = "-C link-arg=-Wl,-z,max-page-size=16384"  # 16 KB pages (Android 15+)
+Push-Location (Join-Path $here "rust")
+$ErrorActionPreference = "Continue"  # cargo reports progress on stderr
+try { cargo build --release --target aarch64-linux-android 2>&1 | ForEach-Object { "$_" }; if ($LASTEXITCODE) { throw "cargo build failed" } } finally { Pop-Location; $ErrorActionPreference = "Stop" }
+$so = Join-Path $here "rust\target\aarch64-linux-android\release\libtarexen.so"
+
+# Java entry points -> dex (once, shared by both APKs).
+$javaFiles = Get-ChildItem (Join-Path $here "src") -Recurse -Filter *.java | ForEach-Object FullName
+& javac --release 11 -classpath $jar -d "$b\classes" $javaFiles
 if ($LASTEXITCODE) { throw "javac failed" }
 $classFiles = Get-ChildItem "$b\classes" -Recurse -Filter *.class | ForEach-Object FullName
 & "$bt\d8.bat" --release --min-api 24 --lib $jar --output "$b\dex" $classFiles
@@ -40,9 +52,9 @@ function Build-Shell($package, $label, $htmlFile, $out) {
   New-Item -ItemType Directory -Force "$b\assets" | Out-Null
   Copy-Item $htmlFile "$b\assets\index.html"
   & "$bt\aapt2.exe" link -I $jar --manifest "$b\AndroidManifest.xml" -o "$b\base.apk" "$b\res.zip" -A "$b\assets" `
-    --min-sdk-version 24 --target-sdk-version 35 --version-code 1 --version-name 1.0
+    --min-sdk-version 24 --target-sdk-version 35 --version-code $VersionCode --version-name $VersionName
   if ($LASTEXITCODE) { throw "aapt2 link failed" }
-  python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED); z.write(sys.argv[2],'classes.dex'); z.close()" "$b\base.apk" "$b\dex\classes.dex"
+  python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED); z.write(sys.argv[2],'classes.dex'); z.write(sys.argv[3],'lib/arm64-v8a/libtarexen.so'); z.close()" "$b\base.apk" "$b\dex\classes.dex" $so
   & "$bt\zipalign.exe" -f -p 4 "$b\base.apk" $out
   if ($LASTEXITCODE) { throw "zipalign failed" }
 }
